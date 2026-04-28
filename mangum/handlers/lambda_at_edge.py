@@ -14,7 +14,7 @@ from mangum.types import LambdaConfig, LambdaContext, LambdaEvent, Response, Sco
 class LambdaAtEdge:
     @classmethod
     def infer(cls, event: LambdaEvent, context: LambdaContext, config: LambdaConfig) -> bool:
-        return "Records" in event and len(event["Records"]) > 0 and "cf" in event["Records"][0]
+        pass
 
         # FIXME: Since this is the last in the chain it doesn't get coverage by default,
         # # just ignoring it for now.
@@ -27,46 +27,11 @@ class LambdaAtEdge:
 
     @property
     def body(self) -> bytes:
-        cf_request_body = self.event["Records"][0]["cf"]["request"].get("body", {})
-        return maybe_encode_body(
-            cf_request_body.get("data"),
-            is_base64=cf_request_body.get("encoding", "") == "base64",
-        )
+        pass
 
     @property
     def scope(self) -> Scope:
-        cf_request = self.event["Records"][0]["cf"]["request"]
-        scheme_header = cf_request["headers"].get("cloudfront-forwarded-proto", [{}])
-        scheme = scheme_header[0].get("value", "https")
-        host_header = cf_request["headers"].get("host", [{}])
-        server_name = host_header[0].get("value", "mangum")
-        if ":" not in server_name:
-            forwarded_port_header = cf_request["headers"].get("x-forwarded-port", [{}])
-            server_port = forwarded_port_header[0].get("value", 80)
-        else:
-            server_name, server_port = server_name.split(":")  # pragma: no cover
-
-        server = (server_name, int(server_port))
-        source_ip = cf_request["clientIp"]
-        client = (source_ip, 0)
-        http_method = cf_request["method"]
-
-        return {
-            "type": "http",
-            "method": http_method,
-            "http_version": "1.1",
-            "headers": [[k.encode(), v[0]["value"].encode()] for k, v in cf_request["headers"].items()],
-            "path": cf_request["uri"],
-            "raw_path": None,
-            "root_path": "",
-            "scheme": scheme,
-            "query_string": cf_request["querystring"].encode(),
-            "server": server,
-            "client": client,
-            "asgi": {"version": "3.0", "spec_version": "2.0"},
-            "aws.event": self.event,
-            "aws.context": self.context,
-        }
+        pass
 
     def __call__(self, response: Response) -> dict[str, Any]:
         multi_value_headers, _ = handle_multi_value_headers(response["headers"])

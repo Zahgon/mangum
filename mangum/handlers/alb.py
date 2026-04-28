@@ -27,28 +27,12 @@ def all_casings(input_string: str) -> Generator[str, None, None]:
     A pretty algoritm, via @Amber
     http://stackoverflow.com/questions/6792803/finding-all-possible-case-permutations-in-python
     """
-    if not input_string:
-        yield ""
-    else:
-        first = input_string[:1]
-        if first.lower() == first.upper():
-            for sub_casing in all_casings(input_string[1:]):
-                yield first + sub_casing
-        else:
-            for sub_casing in all_casings(input_string[1:]):
-                yield first.lower() + sub_casing
-                yield first.upper() + sub_casing
+    pass
 
 
 def case_mutated_headers(multi_value_headers: dict[str, list[str]]) -> dict[str, str]:
     """Create str/str key/value headers, with duplicate keys case mutated."""
-    headers: dict[str, str] = {}
-    for key, values in multi_value_headers.items():
-        if len(values) > 0:
-            casings = list(islice(all_casings(key), len(values)))
-            for value, cased_key in zip(values, casings):
-                headers[cased_key] = value
-    return headers
+    pass
 
 
 def encode_query_string_for_alb(params: QueryParams) -> bytes:
@@ -60,34 +44,17 @@ def encode_query_string_for_alb(params: QueryParams) -> bytes:
         "If the query parameters are URL-encoded, the load balancer does not decode
         "them. You must decode them in your Lambda function."
     """
-    params = {
-        unquote_plus(key): (
-            unquote_plus(value) if isinstance(value, str) else tuple(unquote_plus(element) for element in value)
-        )
-        for key, value in params.items()
-    }
-    query_string = urlencode(params, doseq=True).encode()
-
-    return query_string
+    pass
 
 
 def transform_headers(event: LambdaEvent) -> list[tuple[bytes, bytes]]:
-    headers: list[tuple[bytes, bytes]] = []
-    if "multiValueHeaders" in event:
-        for k, v in event["multiValueHeaders"].items():
-            for inner_v in v:
-                headers.append((k.lower().encode(), inner_v.encode()))
-    else:
-        for k, v in event["headers"].items():
-            headers.append((k.lower().encode(), v.encode()))
-
-    return headers
+    pass
 
 
 class ALB:
     @classmethod
     def infer(cls, event: LambdaEvent, context: LambdaContext, config: LambdaConfig) -> bool:
-        return "requestContext" in event and "elb" in event["requestContext"]
+        pass
 
     def __init__(self, event: LambdaEvent, context: LambdaContext, config: LambdaConfig) -> None:
         self.event = event
@@ -96,51 +63,11 @@ class ALB:
 
     @property
     def body(self) -> bytes:
-        return maybe_encode_body(
-            self.event.get("body", b""),
-            is_base64=self.event.get("isBase64Encoded", False),
-        )
+        pass
 
     @property
     def scope(self) -> Scope:
-        headers = transform_headers(self.event)
-        list_headers = [list(x) for x in headers]
-        # Unique headers. If there are duplicates, it will use the last defined.
-        uq_headers = {k.decode(): v.decode() for k, v in headers}
-        source_ip = uq_headers.get("x-forwarded-for", "")
-        path = unquote(self.event["path"]) if self.event["path"] else "/"
-        http_method = self.event["httpMethod"]
-
-        params = self.event.get(
-            "multiValueQueryStringParameters",
-            self.event.get("queryStringParameters", {}),
-        )
-        if not params:
-            query_string = b""
-        else:
-            query_string = encode_query_string_for_alb(params)
-
-        server = get_server_and_port(uq_headers)
-        client = (source_ip, 0)
-
-        scope: Scope = {
-            "type": "http",
-            "method": http_method,
-            "http_version": "1.1",
-            "headers": list_headers,
-            "path": path,
-            "raw_path": None,
-            "root_path": "",
-            "scheme": uq_headers.get("x-forwarded-proto", "https"),
-            "query_string": query_string,
-            "server": server,
-            "client": client,
-            "asgi": {"version": "3.0", "spec_version": "2.0"},
-            "aws.event": self.event,
-            "aws.context": self.context,
-        }
-
-        return scope
+        pass
 
     def __call__(self, response: Response) -> dict[str, Any]:
         multi_value_headers: dict[str, list[str]] = {}

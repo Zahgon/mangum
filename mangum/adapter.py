@@ -50,22 +50,10 @@ class Mangum:
         self._setup_event_loop()
 
     def infer(self, event: LambdaEvent, context: LambdaContext) -> LambdaHandler:
-        for handler_cls in chain(self.custom_handlers, HANDLERS):
-            if handler_cls.infer(event, context, self.config):
-                return handler_cls(event, context, self.config)
-        raise RuntimeError(  # pragma: no cover
-            "The adapter was unable to infer a handler to use for the event. This "
-            "is likely related to how the Lambda function was invoked. (Are you "
-            "testing locally? Make sure the request payload is valid for a "
-            "supported handler.)"
-        )
+        pass
 
     def _setup_event_loop(self) -> None:
-        try:
-            asyncio.get_event_loop()
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
+        pass
 
     def __call__(self, event: LambdaEvent, context: LambdaContext) -> dict[str, Any]:
         handler = self.infer(event, context)
